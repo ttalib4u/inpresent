@@ -428,7 +428,7 @@ textarea.input { resize: vertical; min-height: 96px; line-height: 1.55; }
 }
 .image-row {
   display: grid;
-  grid-template-columns: 24px 24px 104px minmax(0, 1fr) auto auto 36px 36px;
+  grid-template-columns: 22px 24px 24px 104px minmax(0, 1fr) auto auto 36px 36px;
   align-items: center; gap: 16px;
   padding: 14px 18px 14px 14px;
   border-top: 1px solid var(--line);
@@ -483,14 +483,18 @@ textarea.input { resize: vertical; min-height: 96px; line-height: 1.55; }
 }
 
 @media (max-width: 860px) {
-  .admin { grid-template-columns: 1fr; }
+  .admin { grid-template-columns: minmax(0, 1fr); }
+  .admin-main { min-width: 0; }
   .sidebar {
     position: static; height: auto;
     flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px;
     padding: 12px 14px;
   }
   .sidebar-brand { padding: 0 6px; font-size: 1.25rem; }
-  .sidebar-nav { display: flex; margin: 0; }
+  .sidebar-nav { order: 3; flex-basis: 100%; display: flex; gap: 2px; margin: 0; overflow-x: auto; }
+  .sidebar-nav a { padding: 8px 10px; white-space: nowrap; }
+  .sidebar-nav a svg { display: none; }
+  .sidebar-nav a.active { box-shadow: inset 0 -2px 0 #fff; }
   .sidebar-foot { margin: 0 0 0 auto; padding: 0; border: 0; display: flex; align-items: center; gap: 8px; }
   .me div { display: none; }
   .sidebar-link { font-size: 0; gap: 0; padding: 9px; }
@@ -499,12 +503,12 @@ textarea.input { resize: vertical; min-height: 96px; line-height: 1.55; }
   .uploader { grid-template-columns: 1fr; }
   .uploader-preview { min-height: 240px; }
   .uploader-fields { padding: 20px; }
-  .image-row { grid-template-columns: 24px 64px minmax(0, 1fr) 36px 36px; gap: 6px 10px; padding: 12px 10px; }
+  .image-row { grid-template-columns: 22px 24px 64px minmax(0, 1fr) 36px 36px; gap: 6px 10px; padding: 12px 10px; }
   .row-pos, .row-qs { display: none; }
-  .drag-handle { grid-row: 1 / 3; }
+  .image-row > .check, .drag-handle { grid-row: 1 / 3; }
   .row-thumb { grid-row: 1 / 3; width: 64px; height: 50px; }
-  .row-main { grid-column: 3; }
-  .image-row .switch { grid-column: 3; grid-row: 2; min-width: 0; }
+  .row-main { grid-column: 4; }
+  .image-row .switch { grid-column: 4; grid-row: 2; min-width: 0; }
   .image-row .icon-btn { grid-row: 1 / 3; }
 }
 
@@ -636,7 +640,6 @@ textarea.input { resize: vertical; min-height: 96px; line-height: 1.55; }
 }
 
 /* ---------- Reorder & edit images ---------- */
-.reorder-hint { margin: 0 0 10px; min-height: 1.2em; }
 .drag-handle {
   width: 24px; height: 36px; padding: 0;
   display: grid; place-items: center;
@@ -758,4 +761,36 @@ select.input { appearance: auto; cursor: pointer; }
 @supports (padding: env(safe-area-inset-bottom)) {
   .rail { padding-bottom: env(safe-area-inset-bottom); }
 }
+
+/* ---------- Select several images and move them together ---------- */
+.check { display: grid; place-items: center; width: 22px; height: 22px; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+
+.select-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  min-height: 58px; margin-bottom: 10px; padding: 10px 16px 10px 14px;
+  background: var(--paper);
+  border: 1px solid transparent; border-radius: 12px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.select-bar.active { background: var(--surface); border-color: var(--ink); box-shadow: 0 8px 24px -16px rgba(36, 59, 101, 0.5); }
+.select-count { font-size: 0.9rem; color: var(--ink); white-space: nowrap; }
+.select-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.select-clear { margin-left: auto; }
+.move-to { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; padding-left: 12px; border-left: 1px solid var(--line); }
+.move-to .input-sm { width: 76px; }
+.btn-sm { padding: 7px 12px; font-size: 0.84rem; }
+
+.image-row.is-selected { background: #eef2f9; box-shadow: inset 3px 0 0 var(--ink); }
+.image-row.is-selected .row-pos { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 860px) {
+  .select-bar { padding: 10px 12px; }
+  .select-actions { flex-basis: 100%; }
+  .select-actions > .btn-sm { flex: 1 1 auto; }
+  .move-to { flex-basis: 100%; margin: 4px 0 0; padding: 0; border-left: 0; }
+  .move-to .input-sm { flex: 1; width: auto; min-width: 0; }
+}
+
 
