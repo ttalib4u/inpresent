@@ -85,7 +85,7 @@ export default function Carousel({ images, index, onChange }: Props) {
       </div>
 
       <div className="stage-top">
-        <Link to="/" className="wordmark">InPresent</Link>
+        <Link to="/" className="wordmark">CHAI Kaduna</Link>
         <span className="counter" aria-live="polite">
           <strong>{index + 1}</strong> of {total}
         </span>
