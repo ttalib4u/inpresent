@@ -88,8 +88,8 @@ export default function GalleryPage() {
 
       <aside className="rail">
         <article className="caption" key={current.id}>
-          <h1>{current.title}</h1>
-          {current.description && <p>{current.description}</p>}
+          <h1>{/*current.title*/}</h1>
+          {/*current.description && <p>{current.description}</p>*/}
         </article>
 
         <Discussion imageId={current.id} initialCount={current.questionCount} />
