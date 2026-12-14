@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "inpresent",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Unknown paths such as /image/12 or /admin return index.html, so React Router handles them
+    "not_found_handling": "single-page-application",
+    // Only image requests run the Worker; everything else is a plain static file
+    "run_worker_first": ["/img/*"]
+  },
+  "r2_buckets": [
+    { "binding": "IMAGES", "bucket_name": "inpresent-images" }
+  ]
+}
