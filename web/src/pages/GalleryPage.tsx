@@ -68,7 +68,7 @@ export default function GalleryPage() {
   if (!images || !current) {
     return (
       <div className="viewer-empty">
-        <span className="wordmark">InPresent</span>
+        <span className="wordmark">CHAI Kaduna</span>
         <p>
           {error
             ? `Couldn't load the gallery: ${error}`
