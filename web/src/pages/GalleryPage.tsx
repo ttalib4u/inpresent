@@ -118,7 +118,7 @@ export default function GalleryPage() {
 
       {panelHidden && (
         <div className="stage-caption" key={current.id}>
-          <span>{current.title}</span>
+          <span>{/*current.title*/}</span>
           <button ref={showButton} type="button" className="panel-show" onClick={() => setPanel(true)}>
             <Icon name="chat" size={18} /> Details &amp; questions
           </button>
