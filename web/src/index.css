@@ -793,4 +793,61 @@ select.input { appearance: auto; cursor: pointer; }
   .move-to .input-sm { flex: 1; width: auto; min-width: 0; }
 }
 
+/* ---------- Hide / show the side panel (wide screens) ---------- */
+.viewer {
+  position: relative;
+  transition: grid-template-columns 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.viewer.panel-hidden { grid-template-columns: minmax(0, 1fr) 0px; }
+.viewer.panel-hidden .rail { overflow: hidden; }
+.rail { position: relative; min-width: 0; }
+
+.panel-hide {
+  position: absolute; top: 16px; right: 16px; z-index: 2;
+  width: 38px; height: 38px; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.panel-hide:hover { color: var(--ink); border-color: var(--ink); }
+.caption h1 { padding-right: 44px; } /* keep long titles clear of the hide button */
+@media (min-width: 961px) {
+  /* keep the panel's content at full width so it slides away instead of squashing */
+  .rail > .caption, .rail > .discussion { width: 440px; flex-shrink: 0; }
+}
+
+/* With the panel hidden: the title and a "show" button sit along the bottom of the image */
+.viewer.panel-hidden .slide-frame { bottom: 88px; }
+.stage-caption {
+  position: absolute; left: 28px; right: 28px; bottom: 22px; z-index: 4;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  pointer-events: none;
+  animation: rise 0.45s ease both;
+}
+.stage-caption > span {
+  min-width: 0;
+  font-family: var(--serif); font-size: 1.35rem; font-weight: 600; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+.panel-show {
+  flex: none; pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 99px;
+  font-size: 0.88rem; font-weight: 600; color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.panel-show:hover { background: rgba(255, 255, 255, 0.22); }
+.panel-show:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer, .stage-caption { transition: none; animation: none; }
+}
+
 

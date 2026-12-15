@@ -1,9 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import type { ImageItem } from "../types";
 import Carousel from "../gallery/Carousel";
 import Discussion from "../gallery/Discussion";
+import Icon from "../components/Icon";
+import { useMediaQuery } from "../lib/useMediaQuery";
+
+const PANEL_KEY = "inpresent_panel";
+
+function panelStartsOpen(): boolean {
+  try { return localStorage.getItem(PANEL_KEY) !== "closed"; } catch { return true; }
+}
 
 export default function GalleryPage() {
   const { id } = useParams();
@@ -11,6 +19,28 @@ export default function GalleryPage() {
   const [images, setImages] = useState<ImageItem[] | null>(null);
   const [error, setError] = useState("");
   const [waking, setWaking] = useState(false);
+
+  // The side panel (title, details, questions) can be hidden so the image fills the screen.
+  // Only on wide screens: on phones the panel sits under the image and always shows.
+  const [panelOpen, setPanelOpen] = useState(panelStartsOpen);
+  const wide = useMediaQuery("(min-width: 961px)");
+  const panelHidden = wide && !panelOpen;
+  const hideButton = useRef<HTMLButtonElement>(null);
+  const showButton = useRef<HTMLButtonElement>(null);
+  const moveFocus = useRef(false);
+
+  function setPanel(open: boolean) {
+    setPanelOpen(open);
+    moveFocus.current = true;
+    try { localStorage.setItem(PANEL_KEY, open ? "open" : "closed"); } catch { /* ignore */ }
+  }
+
+  // After hiding or showing, put keyboard focus on the button that undoes it
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (panelOpen ? hideButton : showButton).current?.focus();
+  }, [panelOpen]);
 
   // The free server sleeps when nobody has used it for a while and takes up to a minute to wake.
   // Keep retrying quietly for about two minutes before showing an error.
@@ -68,7 +98,7 @@ export default function GalleryPage() {
   if (!images || !current) {
     return (
       <div className="viewer-empty">
-        <span className="wordmark">CHAI Kaduna</span>
+        <span className="wordmark">InPresent</span>
         <p>
           {error
             ? `Couldn't load the gallery: ${error}`
@@ -83,13 +113,35 @@ export default function GalleryPage() {
   }
 
   return (
-    <div className="viewer">
+    <div className={`viewer${panelHidden ? " panel-hidden" : ""}`}>
       <Carousel images={images} index={index} onChange={goTo} />
 
-      <aside className="rail">
+      {panelHidden && (
+        <div className="stage-caption" key={current.id}>
+          <span>{current.title}</span>
+          <button ref={showButton} type="button" className="panel-show" onClick={() => setPanel(true)}>
+            <Icon name="chat" size={18} /> Details &amp; questions
+          </button>
+        </div>
+      )}
+
+      <aside className="rail" inert={panelHidden} aria-hidden={panelHidden || undefined}>
+        {wide && (
+          <button
+            ref={hideButton}
+            type="button"
+            className="panel-hide"
+            onClick={() => setPanel(false)}
+            aria-label="Hide details and questions"
+            title="Hide details and questions"
+          >
+            <Icon name="chevronRight" size={20} />
+          </button>
+        )}
+
         <article className="caption" key={current.id}>
-          <h1>{/*current.title*/}</h1>
-          {/*current.description && <p>{current.description}</p>*/}
+          <h1>{current.title}</h1>
+          {current.description && <p>{current.description}</p>}
         </article>
 
         <Discussion imageId={current.id} initialCount={current.questionCount} />
